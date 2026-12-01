@@ -60,6 +60,8 @@
 
 
 // PERTEMUAN 5: Abstraksi & Enkapsulasi + PERTEMUAN 7: Method Abstrak
+// + PERTEMUAN 10: Exception Handling & Null Safety
+import 'exceptions.dart';
 
 abstract class Produk {
   final String kode;
@@ -68,6 +70,10 @@ abstract class Produk {
   double _harga; // private: tidak bisa diakses produk.harga = -5000 dari luar
   int _stok;
   bool tersedia;
+
+  // PERTEMUAN 10: Null Safety Nyata
+  String? catatan; // tidak semua produk punya catatan
+  DateTime? waktuRestockTerakhir; // null sampai produk pernah direstok
 
   Produk(this.kode, this.nama, this.kategori, this._harga, this._stok)
       : tersedia = _stok > 0;
@@ -100,11 +106,29 @@ abstract class Produk {
   String tampilkanInfo(String prefix) =>
       '$prefix$nama - Rp${harga.toStringAsFixed(0)}';
 
-  // Optional positional: catatan boleh diisi, boleh tidak (diapit [ ]).
+  // Optional positional (PERTEMUAN 3/5 - Dikomentari // karena diupdate di Pertemuan 10):
+  // void tambahStok(int jumlah, [String? catatan]) {
+  //   _stok += jumlah;
+  //   tersedia = _stok > 0;
+  //   if (catatan != null) print('Catatan restok: $catatan');
+  // }
+
+  // PERTEMUAN 10: Update tambahStok untuk mengisi field nullable & lempar exception di kurangiStok
   void tambahStok(int jumlah, [String? catatan]) {
     _stok += jumlah;
     tersedia = _stok > 0;
-    if (catatan != null) print('Catatan restok: $catatan');
+    waktuRestockTerakhir = DateTime.now();
+    if (catatan != null) this.catatan = catatan;
+  }
+
+  void kurangiStok(int jumlah) {
+    if (jumlah > _stok) {
+      throw StokTidakCukupException(
+        'Stok $nama tidak cukup (tersedia: $_stok, diminta: $jumlah)',
+      );
+    }
+    _stok -= jumlah;
+    tersedia = _stok > 0;
   }
 
   // Named wajib: persen HARUS diisi lewat nama parameternya, alasan opsional.

@@ -11,8 +11,8 @@
 // import 'models/produk_makanan.dart';  // Pertemuan 6, 7
 // import 'models/produk_minuman.dart';  // Pertemuan 6, 7
 
-// SESUDAH (PERTEMUAN 9): Satu import barrel file & package intl
-import 'package:intl/intl.dart';
+// SESUDAH (PERTEMUAN 9 - 10): Satu import barrel file
+// import 'package:intl/intl.dart'; // Pertemuan 9 (Dikomentari //)
 import 'models/models.dart';
 
 // // T adalah 'placeholder tipe' -- ditentukan saat class ini dipakai.
@@ -181,13 +181,58 @@ void main() {
   //   print('${produk.nama}: pajak Rp${produk.hitungPajak()}');
   // }
 
-  // PERTEMUAN 9: Dart Libraries (Barrel File) & Package intl (AKTIF)
-  final rupiah = NumberFormat.currency(
-    locale: 'id_ID',
-    symbol: 'Rp',
-    decimalDigits: 0,
-  );
-  final nasi = ProdukMakanan.restok('MKN001', 'Nasi Goreng', 15000, 10);
-  print('${nasi.nama}: ${rupiah.format(nasi.harga)}');
-  print(rupiah.format(1250000));
+  // PERTEMUAN 8: UTS - Checkpoint Model Domain (Evaluasi Pertemuan 1-7)
+  // Tidak ada fitur baru di Pertemuan 8; fokus evaluasi fondasi OOP.
+
+  // PERTEMUAN 9: Dart Libraries (Barrel File) & Package intl (Dikomentari //)
+  // final rupiah = NumberFormat.currency(
+  //   locale: 'id_ID',
+  //   symbol: 'Rp',
+  //   decimalDigits: 0,
+  // );
+  // final nasi = ProdukMakanan.restok('MKN001', 'Nasi Goreng', 15000, 10);
+  // print('${nasi.nama}: ${rupiah.format(nasi.harga)}');
+  // print(rupiah.format(1250000));
+
+  // PERTEMUAN 10: Exception Handling & Null Safety (AKTIF)
+  final produk = ProdukMakanan.restok('MKN001', 'Nasi Goreng', 15000, 2);
+
+  // Langkah 4: Null Safety Nyata (?, ?., ??)
+  print('Waktu restok awal: ${produk.waktuRestockTerakhir}'); // null
+  print('Catatan awal: ${produk.catatan ?? 'Belum ada catatan'}');
+  print('Panjang catatan awal: ${produk.catatan?.length ?? 0}');
+
+  // Langkah 3a: Tangkap Custom Exception (Kasus Checkout Gagal: jumlah melebihi stok)
+  final keranjangGagal = Keranjang()
+    ..tambah(produk, jumlah: 5); // sengaja melebihi stok
+
+  try {
+    final transaksi = keranjangGagal.checkout();
+    print('Checkout berhasil: ${transaksi.idTransaksi}');
+  } on StokTidakCukupException catch (e) {
+    print('Gagal: ${e.pesan}');
+  } on KeranjangKosongException catch (e) {
+    print('Gagal: ${e.pesan}');
+  } finally {
+    print('Proses checkout (kasus gagal) selesai diproses.'); // selalu jalan
+  }
+
+  // Langkah 3b: Kasus Checkout Berhasil (jumlah = 1)
+  final keranjangBerhasil = Keranjang()..tambah(produk, jumlah: 1);
+
+  try {
+    final transaksi = keranjangBerhasil.checkout();
+    print('Checkout berhasil: ${transaksi.idTransaksi} (sisa stok: ${produk.stok})');
+  } on StokTidakCukupException catch (e) {
+    print('Gagal: ${e.pesan}');
+  } on KeranjangKosongException catch (e) {
+    print('Gagal: ${e.pesan}');
+  } finally {
+    print('Proses checkout (kasus berhasil) selesai diproses.'); // selalu jalan
+  }
+
+  // Uji tambahStok mengisi field nullable (waktuRestockTerakhir & catatan)
+  produk.tambahStok(5, 'Kiriman pagi dari dapur');
+  print('Waktu restok setelah tambahStok: ${produk.waktuRestockTerakhir}');
+  print('Catatan terbaru: ${produk.catatan ?? 'Belum ada catatan'}');
 }
